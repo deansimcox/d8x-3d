@@ -120,7 +120,7 @@ export function Waterside() {
     const rocks=Array.from({length:27},(_,i):Placement=>{
       const t=.08+i*.03,p=stream.getPoint(t),v=stream.getTangent(t),offset=(i%2?-1:1)*(width(t)+.3);
       return {position:[p.x-v.z*offset,3.55,p.z+v.x*offset],height:.35+random(i+95)*.75,rotation:random(i+11)*6.28};
-    }).filter(({position:[x,,z],height})=>
+    }).filter(({position:[x,,z],height=0})=>
       !nearTrail(x,z,height)&&Math.hypot(x-picnicX,z-picnicZ)>rugRadius+height*1.5);
 
     return {water:ribbon(stream,128,width),shore:ribbon(stream,128,t=>width(t)+.35),cascade,edgeFall:ribbon(spill,46,t=>width(1)*(1-.32*t),across),stones:rocks,fall,spill,across,mountainAcross};

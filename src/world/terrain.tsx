@@ -1,5 +1,6 @@
 import {useMemo} from 'react';
 import * as THREE from 'three';
+import {MeshBVH} from 'three-mesh-bvh';
 import {islandRadius,random,terrainY} from './layout';
 
 function Surface() {
@@ -72,9 +73,16 @@ const peaks=[
   return mesh;
 });
 
+const peakQueries=peaks.map(peak=>({peak,bvh:new MeshBVH(peak.geometry)}));
+const mountainRay=new THREE.Ray(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
 export function mountainSurfaceY(x:number,z:number){
-  const ray=new THREE.Raycaster(new THREE.Vector3(x,40,z),new THREE.Vector3(0,-1,0));
-  return ray.intersectObjects(peaks,false)[0]?.point.y??terrainY(x,z);
+  let height=-Infinity;
+  for(const {peak,bvh} of peakQueries){
+    mountainRay.origin.set(x-peak.position.x,40-peak.position.y,z-peak.position.z);
+    const hit=bvh.raycastFirst(mountainRay,THREE.FrontSide);
+    if(hit){const y=hit.point.y+peak.position.y;if(y>height)height=y}
+  }
+  return height===-Infinity?terrainY(x,z):height;
 }
 
 export function Terrain(){

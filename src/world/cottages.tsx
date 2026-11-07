@@ -1,4 +1,4 @@
-import {Model} from './models';
+import {Model,ModelInstances,type Placement} from './models';
 import {anchors,random,terrainY,workshopAngle,type Vec3} from './layout';
 import {Block,Blocks,Lamp} from './props';
 import {useExperience} from '../store';
@@ -13,6 +13,15 @@ import {FamilyPlay,FamilyTrees,familyLawnPosition} from './familyPlay';
 import {ChimneySmoke} from './chimneySmoke';
 
 const plaster='#e0c8a4',wood='#78543e',stone='#9d947a';
+const officePlantsZZ:Placement[]=[
+  {position:[3.12,.43,-2.3],height:2.22,rotation:2.5},
+  {position:[-2.82,.43,1.5],height:1.73,rotation:1.2},
+];
+const officePlantsPothos:Placement[]=[
+  {position:[-1.64,.43,-2.61],height:1.17,rotation:1.6},
+  {position:[3.26,.43,.18],height:1.22,rotation:-.8},
+];
+const fencePlacements:Placement[]=[-6.4,6.4].flatMap(x=>[-2.1,.3,2.7].map(z=>({position:[x,0,z],width:2.4,rotation:Math.PI/2})));
 const gable=new Shape().moveTo(-3.9,-.7).lineTo(3.9,-.7).lineTo(0,1.61).closePath();
 function Roof({home=false}: {home?:boolean}){
   return <><Model name="Roof_RoundTiles_6x8" position={[0,3.65,0]} dimensions={home?[10.5,3.6,8.8]:[9.8,3.3,8.1]}/><Model name="Prop_Chimney" position={[2.6,4.9,-1.55]} height={2.5}/></>;
@@ -147,12 +156,10 @@ export function Workshop(){
     <Model name="computerMouse" position={[1.47,2.08,-.62]} width={.17} tint="#a5a594"/>
     <DestinationDetail id="office">
       <Model name="officePlantPalm" position={[-2.72,.43,-2.53]} height={2.54} rotation={.58}/>
-      <Model name="officePlantZZ" position={[3.12,.43,-2.3]} height={2.22} rotation={2.5}/>
+      <ModelInstances name="officePlantZZ" placements={officePlantsZZ}/>
       <Block position={[-1.76,.56,-2.74]} size={[.53,.27,.53]} color="#9d7357"/>
-      <Model name="officePlantPothos" position={[-1.64,.43,-2.61]} height={1.17} rotation={1.6}/>
-      <Model name="officePlantZZ" position={[-2.82,.43,1.5]} height={1.73} rotation={1.2}/>
+      <ModelInstances name="officePlantPothos" placements={officePlantsPothos}/>
       <Block position={[3.44,.565,.21]} size={[.55,.28,.55]} color="#9d7357"/>
-      <Model name="officePlantPothos" position={[3.26,.43,.18]} height={1.22} rotation={-.8}/>
     </DestinationDetail>
     <Model name="Prop_Vine1" position={[-4.23,.38,2.97]} height={2.85} rotation={-Math.PI/2}/>
     <pointLight position={[1.9,3.25,.2]} intensity={1.65} color="#ffe0b8" distance={5}/>
@@ -196,7 +203,7 @@ export function Home(){
     <Model name="Prop_Vine1" position={[-4.45,.29,3.75]} height={3.4}/>
     <Model name="bench" position={[3.3,0,5.7]} height={.94} rotation={-.35}/>
     <Model name="rugDoormat" position={[0,.14,4.1]} width={1.6}/>
-    {[-6.4,6.4].map(x=><group key={x}>{[-2.1,.3,2.7].map(z=><Model key={z} name="Prop_WoodenFence_Single" position={[x,0,z]} width={2.4} rotation={Math.PI/2}/>)}</group>)}
+    <ModelInstances name="Prop_WoodenFence_Single" placements={fencePlacements}/>
     <Lamp position={[-1.45,.25,3.95]} short/>
     <YardToys/>
     <DestinationDetail id="family"><FamilyPlay/></DestinationDetail>

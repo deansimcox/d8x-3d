@@ -151,6 +151,7 @@ function App(){
   }
   return <main className={`app mode-${mode}${fallback?' guide-mode':''}${loading?' is-loading':''}${revealing?' is-revealing':''}`}>
     <div className="world-canvas" ref={node=>{if(node)node.inert=loading}}>{fallback||!loadWorld?<IslandIllustration/>:<WorldBoundary><Suspense fallback={null}><World/></Suspense></WorldBoundary>}</div>
+    <div className="loading-drift" aria-hidden="true"><span/><span/><span/></div>
     <div className="wash" aria-hidden="true"/>
     <header className="topbar">
       <button className="brand" onClick={()=>{enterFocus.current=false;returnToIntro()}} aria-label="d8x.dev, back to intro" title="Back to intro"><img className="brand-symbol" src={`${import.meta.env.BASE_URL}favicon.svg`} width="28" height="28" alt=""/><span className="brand-name">d8x.dev</span></button>

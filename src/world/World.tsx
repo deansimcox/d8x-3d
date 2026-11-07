@@ -1,4 +1,4 @@
-import {Suspense,useEffect,useLayoutEffect,useRef} from 'react';
+import {Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {Html} from '@react-three/drei';
 import * as THREE from 'three';
@@ -37,11 +37,27 @@ function Markers({terrain}: {terrain:React.RefObject<THREE.Group>}) {
     <button className="world-marker" data-destination={id} style={{animationDelay:`${index*60}ms`}} onClick={()=>go(id)} aria-label={scenes[id].label}><span className="marker-dot" style={{backgroundColor:scenes[id].color}}/><span className="marker-name">{scenes[id].label}</span><span className="marker-number" aria-hidden="true">{scenes[id].index}</span></button>
   </Html>)}</group>;
 }
-function Ready(){
-  const setReady=useExperience(s=>s.setReady),{gl,invalidate}=useThree();
+function Ready({onCompiled}:{onCompiled:()=>void}){
+  const setReady=useExperience(s=>s.setReady),{gl,scene,camera,invalidate}=useThree();
   const welcome=useExperience(s=>s.mode==='welcome');
-  useEffect(()=>{setReady(true);return()=>setReady(false)},[setReady]);
-  useEffect(()=>{gl.shadowMap.needsUpdate=true;invalidate()},[gl,invalidate,welcome]);
+  const compiled=useRef(false);
+  useEffect(()=>{
+    let cancelled=false;
+    const finish=()=>{
+      if(cancelled)return;
+      compiled.current=true;
+      onCompiled();
+      setReady(true);
+      gl.shadowMap.needsUpdate=true;
+      invalidate();
+    };
+    // Keep the heavy scene hidden while the driver links the programs. The
+    // loading cloud stays on screen and can animate because the scene is not
+    // being drawn yet. compileAsync polls KHR_parallel_shader_compile.
+    gl.compileAsync(scene,camera).then(finish,finish);
+    return ()=>{cancelled=true;setReady(false)};
+  },[gl,scene,camera,invalidate,onCompiled,setReady]);
+  useEffect(()=>{if(!compiled.current)return;gl.shadowMap.needsUpdate=true;invalidate()},[gl,invalidate,welcome]);
   return null;
 }
 function ContextWatcher(){
@@ -68,14 +84,34 @@ function FrameMetrics(){
   useFrame(({gl},delta)=>{
     if(!enabled)return;
     elapsed.current+=delta;frames.current++;
-    if(elapsed.current>2){gl.domElement.dataset.renderStats=JSON.stringify({fps:Math.round(frames.current/elapsed.current),calls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries});elapsed.current=0;frames.current=0}
+    if(elapsed.current>2){gl.domElement.dataset.renderStats=JSON.stringify({fps:Math.round(frames.current/elapsed.current),dpr:gl.getPixelRatio(),calls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries});elapsed.current=0;frames.current=0}
   });return null;
+}
+function AdaptiveQuality(){
+  const reduced=useReducedMotion(),ready=useExperience(s=>s.ready);
+  const setDpr=useThree(s=>s.setDpr),dpr=useThree(s=>s.viewport.dpr);
+  const monitor=useRef({elapsed:0,frames:0,low:0,steps:0});
+  useFrame((_,delta)=>{
+    const state=monitor.current;
+    if(reduced||!ready||state.steps>=4||dpr<=1)return;
+    state.elapsed+=delta;state.frames++;
+    if(state.elapsed<2)return;
+    const fps=state.frames/state.elapsed;
+    state.elapsed=0;state.frames=0;
+    state.low=fps<22?state.low+1:0;
+    if(state.low<3)return;
+    const next=Math.max(1,Math.round((dpr-.15)*100)/100);
+    if(next<dpr-.001){setDpr(next);state.low=0;state.steps++}
+  });
+  return null;
 }
 function Scene(){
   const terrain=useRef<THREE.Group>(null);
   const skyLight=useRef<THREE.HemisphereLight>(null),sun=useRef<THREE.DirectionalLight>(null),fill=useRef<THREE.DirectionalLight>(null);
   const welcome=useExperience(s=>s.mode==='welcome');
   const reduced=useReducedMotion();
+  const [compiling,setCompiling]=useState(true);
+  const finishCompile=useCallback(()=>setCompiling(false),[]);
   useFrame((_,delta)=>{
     const state=useExperience.getState();
     const night=(state.mode==='transitioning'?state.target:state.destination)==='stadium'?1:0;
@@ -90,17 +126,24 @@ function Scene(){
     <hemisphereLight ref={skyLight} args={['#fff5e2','#83947d',1.75]}/>
     <directionalLight ref={sun} position={[-65,64,40]} intensity={2.13} color="#ffe3bb" castShadow shadow-mapSize={[shadowSize,shadowSize]} shadow-camera-left={-69} shadow-camera-right={69} shadow-camera-top={65} shadow-camera-bottom={-66} shadow-camera-far={200} shadow-normalBias={.055} shadow-bias={-.0003}/>
     <directionalLight ref={fill} position={[44,24,-45]} intensity={.75} color="#c5ddd1"/>
-    <Atmosphere/><group ref={terrain}><Terrain/></group><Trails/><LoadingClouds/>
-    <Suspense fallback={null}><Vegetation/><Waterside/><Workshop/><City/><Stadium/><Picnic/><Home/>
-    <DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail>
-    {welcome&&<Avatar/>}<Markers terrain={terrain}/><Ready/></Suspense>
+    <Atmosphere/>
+    <group visible={!compiling}>
+      <group ref={terrain}><Terrain/></group><Trails/>
+      <Suspense fallback={null}><Vegetation/><Waterside/><Workshop/><City/><Stadium/><Picnic/><Home/>
+      <DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail>
+      {welcome&&<Avatar/>}<Markers terrain={terrain}/><Ready onCompiled={finishCompile}/></Suspense>
+    </group>
+    <LoadingClouds/>
   </>;
 }
 export function World(){
   const reduced=useReducedMotion();
   const flight=useExperience(s=>s.mode==='flight');
-  const dpr=Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width: 800px)').matches?1.15:1.5);
+  const mobile=window.matchMedia('(max-width: 800px)').matches;
+  const memory=(navigator as unknown as {deviceMemory?:number}).deviceMemory??8;
+  const cores=navigator.hardwareConcurrency||8;
+  const dpr=Math.min(window.devicePixelRatio||1,memory<=4||cores<=4?1:mobile?1.15:1.5);
   return <Canvas shadows="soft" dpr={dpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.autoUpdate=false}}>
-    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><Scene/>
+    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><AdaptiveQuality/><Scene/>
   </Canvas>;
 }
