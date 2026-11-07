@@ -77,15 +77,16 @@ function App(){
   const [loadWorld,setLoadWorld]=useState(()=>!linkedArchive());
   const [audioError,setAudioError]=useState(false);
   const [available]=useState(supportsWebGL);
-  const fallback=failed||!available,loading=loadWorld&&!fallback&&!ready;
+  const reducedMotion=useReducedMotion();
+  const [cloudRevealReady,setCloudRevealReady]=useState(false);
+  const fallback=failed||!available,loading=loadWorld&&!fallback&&(!ready||(!reducedMotion&&!cloudRevealReady));
   const [revealComplete,setRevealComplete]=useState(false);
-  const revealing=loadWorld&&ready&&!fallback&&!revealComplete;
+  const revealing=loadWorld&&ready&&!loading&&!fallback&&!revealComplete;
   const scene=destination==='overview'?null:scenes[destination],active=pending??(mode==='welcome'?null:mode==='transitioning'?target:destination);
   const move=(id:Destination)=>go(id);
   const overviewTitle=useRef<HTMLHeadingElement>(null),enterFocus=useRef(false);
   const flightButton=useRef<HTMLButtonElement>(null),restoreFlightFocus=useRef(false);
   const welcome=useRef<HTMLElement>(null);
-  const reducedMotion=useReducedMotion();
   useLayoutEffect(()=>{
     const intro=welcome.current;
     if(!intro||reducedMotion)return;
@@ -118,6 +119,12 @@ function App(){
     if(mode!=='flight'&&mode!=='transitioning')restoreFlightFocus.current=false;
   },[mode]);
   useEffect(()=>{if(!available)useExperience.getState().fail()},[available]);
+  useEffect(()=>{
+    if(!ready){setCloudRevealReady(false);return}
+    if(reducedMotion){setCloudRevealReady(true);return}
+    const timeout=window.setTimeout(()=>setCloudRevealReady(true),1250);
+    return ()=>window.clearTimeout(timeout);
+  },[ready,reducedMotion]);
   useEffect(()=>{
     if(!revealing)return;
     const timeout=window.setTimeout(()=>setRevealComplete(true),700);
@@ -206,7 +213,7 @@ function App(){
     {directArchive?<Details key={directArchive} id={directArchive} direct onClose={closeDirectArchive}/>:archive&&<Details key={archive.id} {...archive} onClose={closeArchive}/>}
     {creditsOpen&&<Credits onClose={()=>setCreditsOpen(false)}/>}
     {explainerOpen&&<BrandExplainer onClose={()=>setExplainerOpen(false)}/>}
-    {(loading||revealing)&&<div className="island-loading" role={loading?'status':undefined} aria-hidden={!loading}><span className="loading-track" aria-hidden="true"/><span>The island is coming into view</span><small>Loading the 3D scenery</small></div>}
+    {loading&&<div className="island-loading" role="status">The island is coming into view</div>}
     <Dock active={active} move={move}/>
     <footer className="edge-mark"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 0Q7 5 12 6Q7 7 6 12Q5 7 0 6Q5 5 6 0Z" fill="currentColor"/></svg> DEAN / SENIOR FRONTEND ENGINEER</footer>
   </main>;

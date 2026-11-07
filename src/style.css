@@ -18,7 +18,7 @@
 .mode-scene .world-canvas canvas,.mode-overview .world-canvas canvas{cursor:grab}
 .world-canvas canvas.is-panning{cursor:grabbing}
 .world-canvas canvas:focus-visible{outline:2px solid #faf5e8;outline-offset:-4px}
-.island-loading{position:absolute;z-index:7;top:clamp(76px,12vh,105px);left:50%;transform:translateX(-50%);width:min(268px,calc(100% - 32px));display:grid;gap:5px;padding:13px 16px;background:#faf5e8f5;border:1px solid #fff9ec;border-radius:13px;box-shadow:0 8px 32px #29463528;font-size:12px;font-weight:750}.island-loading small{font-size:10px;color:var(--muted);font-weight:600}.loading-track{height:4px;border-radius:4px;background:#dce5d4;overflow:hidden;margin-bottom:3px}.loading-track::after{content:'';display:block;width:42%;height:100%;border-radius:4px;background:#587b5d;animation:loading-sweep 1.4s ease-in-out infinite alternate}@keyframes loading-sweep{from{transform:translateX(-80%)}to{transform:translateX(225%)}}
+.island-loading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 @media(max-width:800px){
   .app{--mobile-edge-gap:13px}
   .edition,.edge-mark{display:none}.topbar{padding:var(--mobile-edge-gap) 15px}.brand{font-size:9px;gap:8px}.brand-symbol{width:23px;height:23px}.header-actions{gap:6px}.wash{background:linear-gradient(0deg,#f1e7cae8 9%,#f1e7ca77 29%,transparent 61%)}
@@ -165,12 +165,10 @@
   .is-loading :is(.brand,.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,.detail-button,.text-button))::after{animation:skeleton-sweep 2s ease-in-out infinite}
   @keyframes skeleton-sweep{from{background-position:100% 0}to{background-position:-72% 0}}
 }
-.is-revealing .island-loading{visibility:hidden;pointer-events:none}
 
 @media(prefers-reduced-motion:no-preference){
   .app{--reveal-ease:cubic-bezier(.22,1.48,.44,1)}
   .overview-intro{--reveal-y:8px;animation:controls-in .42s var(--reveal-ease) both}
-  .is-revealing .island-loading{visibility:visible;animation:loading-out .2s ease-in both}
   .is-revealing .topbar{--reveal-y:-8px;animation:controls-in .36s var(--reveal-ease) .08s both}
   .is-revealing .dock{--reveal-y:14px;animation:controls-in .42s var(--reveal-ease) .14s both}
   .is-revealing .welcome-actions .primary-button{--reveal-y:9px;animation:controls-in .36s var(--reveal-ease) .28s both}
@@ -181,7 +179,6 @@
     from{opacity:0;translate:0 var(--reveal-y)}
     to{opacity:1;translate:0 0}
   }
-  @keyframes loading-out{to{opacity:0;visibility:hidden}}
   @keyframes explore-arrow-in{from{opacity:0;translate:-5px 0}}
 }
 .dock-item{position:relative;min-width:0}

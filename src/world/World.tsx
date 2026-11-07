@@ -18,6 +18,7 @@ import {windClock,windEnabled} from './wind';
 import {WoodlandDeer} from './woodlandDeer';
 import {RiversideRobin} from './riversideRobin';
 import {DestinationDetail} from './DestinationDetail';
+import {LoadingClouds} from './LoadingClouds';
 
 function Wind(){
   const reduced=useReducedMotion();
@@ -39,7 +40,7 @@ function Markers({terrain}: {terrain:React.RefObject<THREE.Group>}) {
 function Ready(){
   const setReady=useExperience(s=>s.setReady),{gl,invalidate}=useThree();
   const welcome=useExperience(s=>s.mode==='welcome');
-  useEffect(()=>{setReady(true);gl.shadowMap.autoUpdate=false;return()=>{setReady(false);gl.shadowMap.autoUpdate=true}},[setReady,gl]);
+  useEffect(()=>{setReady(true);return()=>setReady(false)},[setReady]);
   useEffect(()=>{gl.shadowMap.needsUpdate=true;invalidate()},[gl,invalidate,welcome]);
   return null;
 }
@@ -89,7 +90,7 @@ function Scene(){
     <hemisphereLight ref={skyLight} args={['#fff5e2','#83947d',1.75]}/>
     <directionalLight ref={sun} position={[-65,64,40]} intensity={2.13} color="#ffe3bb" castShadow shadow-mapSize={[shadowSize,shadowSize]} shadow-camera-left={-69} shadow-camera-right={69} shadow-camera-top={65} shadow-camera-bottom={-66} shadow-camera-far={200} shadow-normalBias={.055} shadow-bias={-.0003}/>
     <directionalLight ref={fill} position={[44,24,-45]} intensity={.75} color="#c5ddd1"/>
-    <Atmosphere/><group ref={terrain}><Terrain/></group><Trails/>
+    <Atmosphere/><group ref={terrain}><Terrain/></group><Trails/><LoadingClouds/>
     <Suspense fallback={null}><Vegetation/><Waterside/><Workshop/><City/><Stadium/><Picnic/><Home/>
     <DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail>
     {welcome&&<Avatar/>}<Markers terrain={terrain}/><Ready/></Suspense>
@@ -99,7 +100,7 @@ export function World(){
   const reduced=useReducedMotion();
   const flight=useExperience(s=>s.mode==='flight');
   const dpr=Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width: 800px)').matches?1.15:1.5);
-  return <Canvas shadows="soft" dpr={dpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace}}>
+  return <Canvas shadows="soft" dpr={dpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.autoUpdate=false}}>
     <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><Scene/>
   </Canvas>;
 }
