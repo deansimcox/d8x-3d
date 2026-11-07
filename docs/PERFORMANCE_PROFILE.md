@@ -32,6 +32,28 @@ Remaining caveats:
 - The final desktop number is from a warm machine; the baseline and final runs were not interleaved. Mobile 4G varied between 17.8 and 19.2 s after the change, and 23.3–32.9 s before it. Treat the deltas as directional, not lab-grade.
 
 
+## Hero/detail split
+
+The full-scene numbers above are the cost of loading everything. The current build takes the destinations off the startup path:
+
+- **Hero boot** loads terrain, vegetation, river/waterfall, sky, avatar and loading clouds. It compiles 30 programs instead of 87.
+- **Detail** loads the workshop, city, stadium, picnic, home, wildlife and markers after the visitor chooses Explore. It is hidden until `compileAsync` finishes, and the loading cloud covers the wait.
+- The intro is interactive as soon as the hero is ready. Returning to the intro keeps the detail loaded; the split only affects the first visit.
+
+The hero is also much cheaper on the wire and on the GPU: 9 GLBs / 1.15 MB / 16 requests, 30 programs, and 52 fps on the desktop test GPU (36 fps on the 4× mobile profile before adaptive DPR). It produces one ~0.5 s long task instead of the old 5–7 s shader stall. Detail adds the remaining 27 GLBs and the destination programs.
+
+| Scenario | Hero startup | Detail after Explore | Total if Explore is clicked immediately |
+| --- | ---: | ---: | ---: |
+| Desktop | 3.4–4.5 s | 6.8 s | 11.2 s |
+| Mobile, 10 Mbps, 4× CPU | 7.1–8.1 s | 8.7 s | 16.8 s |
+| Mobile, 1.6 Mbps, 4× CPU | 13.2–18.7 s | 16.7 s | 35.4 s |
+
+The ranges come from two measurement paths: the profiler on a cold browser, and the split flow with no reduced motion. The hero startup is the number that matters for first impression. The detail phase is only paid when the visitor asks to see the destinations.
+
+The intro hero is intentionally lighter: it shows the landscape and trees but not the buildings, stadium or picnic until Explore. The destination scenes and the full overview are unchanged once detail loads. Outdoors, football, family and projects remain pixel-identical to the baseline; the overview composition matches with a subpixel edge difference from the delayed detail reveal.
+
+The next improvement is prefetching the detail GLBs during the hero intro. That would not reduce the shader compile, but it would shorten the Explore wait on slow connections without putting the detail on the startup path.
+
 ## How this was measured
 
 - Production build served locally over HTTP/1.1 with gzip for text and `Cache-Control: no-store`.

@@ -105,13 +105,39 @@ function AdaptiveQuality(){
   });
   return null;
 }
+function DetailReady({group,onCompiled}:{group:React.RefObject<THREE.Group|null>;onCompiled:()=>void}){
+  const {gl,scene,camera,invalidate}=useThree();
+  useEffect(()=>{
+    const target=group.current;
+    if(!target)return;
+    let cancelled=false;
+    const finish=()=>{
+      if(cancelled)return;
+      onCompiled();
+      gl.shadowMap.needsUpdate=true;
+      invalidate();
+    };
+    gl.compileAsync(target,camera,scene).then(finish,finish);
+    return ()=>{cancelled=true};
+  },[gl,scene,camera,invalidate,group,onCompiled]);
+  return null;
+}
 function Scene(){
   const terrain=useRef<THREE.Group>(null);
+  const detail=useRef<THREE.Group>(null);
   const skyLight=useRef<THREE.HemisphereLight>(null),sun=useRef<THREE.DirectionalLight>(null),fill=useRef<THREE.DirectionalLight>(null);
-  const welcome=useExperience(s=>s.mode==='welcome');
+  const mode=useExperience(s=>s.mode);
+  const welcome=mode==='welcome';
+  const setReady=useExperience(s=>s.setReady);
   const reduced=useReducedMotion();
   const [compiling,setCompiling]=useState(true);
-  const finishCompile=useCallback(()=>setCompiling(false),[]);
+  const [heroReady,setHeroReady]=useState(false);
+  const [showDetail,setShowDetail]=useState(false);
+  const [detailReady,setDetailReady]=useState(false);
+  const finishCompile=useCallback(()=>{setCompiling(false);setHeroReady(true)},[]);
+  const finishDetail=useCallback(()=>{setDetailReady(true);setReady(true)},[setReady]);
+  useEffect(()=>{if(!welcome)setShowDetail(true)},[welcome]);
+  useEffect(()=>{if(showDetail&&heroReady&&!detailReady)setReady(false)},[showDetail,heroReady,detailReady,setReady]);
   useFrame((_,delta)=>{
     const state=useExperience.getState();
     const night=(state.mode==='transitioning'?state.target:state.destination)==='stadium'?1:0;
@@ -126,14 +152,29 @@ function Scene(){
     <hemisphereLight ref={skyLight} args={['#fff5e2','#83947d',1.75]}/>
     <directionalLight ref={sun} position={[-65,64,40]} intensity={2.13} color="#ffe3bb" castShadow shadow-mapSize={[shadowSize,shadowSize]} shadow-camera-left={-69} shadow-camera-right={69} shadow-camera-top={65} shadow-camera-bottom={-66} shadow-camera-far={200} shadow-normalBias={.055} shadow-bias={-.0003}/>
     <directionalLight ref={fill} position={[44,24,-45]} intensity={.75} color="#c5ddd1"/>
-    <Atmosphere/>
-    <group visible={!compiling}>
-      <group ref={terrain}><Terrain/></group><Trails/>
-      <Suspense fallback={null}><Vegetation/><Waterside/><Workshop/><City/><Stadium/><Picnic/><Home/>
-      <DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail>
-      {welcome&&<Avatar/>}<Markers terrain={terrain}/><Ready onCompiled={finishCompile}/></Suspense>
+    <group name="atmosphere"><Atmosphere/></group>
+    <group visible={!compiling} name="hero">
+      <group ref={terrain} name="terrain"><Terrain/></group><group name="trails"><Trails/></group>
+      <Suspense fallback={null}>
+        <group name="vegetation"><Vegetation/></group>
+        <group name="waterside"><Waterside/></group>
+        <group name="avatar">{welcome&&<Avatar/>}</group>
+        <Ready onCompiled={finishCompile}/>
+      </Suspense>
     </group>
-    <LoadingClouds/>
+    {showDetail&&heroReady&&<Suspense fallback={null}>
+      <group ref={detail} name="detail" visible={detailReady}>
+        <group name="workshop"><Workshop/></group>
+        <group name="city"><City/></group>
+        <group name="stadium"><Stadium/></group>
+        <group name="picnic"><Picnic/></group>
+        <group name="home"><Home/></group>
+        <group name="wildlife"><DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail></group>
+        <group name="markers"><Markers terrain={terrain}/></group>
+      </group>
+      <DetailReady group={detail} onCompiled={finishDetail}/>
+    </Suspense>}
+    <group name="loading-clouds"><LoadingClouds/></group>
   </>;
 }
 export function World(){
