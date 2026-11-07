@@ -54,6 +54,16 @@ The intro hero is intentionally lighter: it shows the landscape and trees but no
 
 The next improvement is prefetching the detail GLBs during the hero intro. That would not reduce the shader compile, but it would shorten the Explore wait on slow connections without putting the detail on the startup path.
 
+## Intro → overview transition
+
+The click leaves the intro immediately: the loading mist is applied in the same commit, so the old 0.1–0.4 s travelling flash is gone. The detail compile still takes about 5 s on desktop, but it happens behind an opaque, compositor-only mist. The WebGL canvas is not visible during that stall, and the CSS cloud blobs keep moving.
+
+Overview resolution is now mode-aware. The intro and destination scenes use the device cap (1.5 desktop / 1.15 mobile); the overview renders at DPR 1 and restores the cap when entering a destination. In the desktop transition sample, the settled overview went from **20 fps to 29 fps**, p95 frame time from 54 ms to 37 ms, and long frames from 36 to 4. The visual capture was already taken at DPR 1, so the overview screenshots remain comparable.
+
+The workshop's interior furniture is also deferred to the office scene. It was invisible from overview but still drawn and compiled there. The office scene and its visuals are unchanged.
+
+Mobile at the 4× CPU profile is still about **8 fps in the settled overview**. Lowering DPR does not help because that profile is CPU/draw-call bound, not fill-bound. The next mobile step is LOD or mesh merging for the home, stadium and vegetation detail, not more resolution reduction.
+
 ## How this was measured
 
 - Production build served locally over HTTP/1.1 with gzip for text and `Cache-Control: no-store`.

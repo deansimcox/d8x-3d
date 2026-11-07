@@ -87,9 +87,8 @@ function FrameMetrics(){
     if(elapsed.current>2){gl.domElement.dataset.renderStats=JSON.stringify({fps:Math.round(frames.current/elapsed.current),dpr:gl.getPixelRatio(),calls:gl.info.render.calls,triangles:gl.info.render.triangles,textures:gl.info.memory.textures,geometries:gl.info.memory.geometries});elapsed.current=0;frames.current=0}
   });return null;
 }
-function AdaptiveQuality(){
+function AdaptiveQuality({dpr,onLower}:{dpr:number;onLower:()=>void}){
   const reduced=useReducedMotion(),ready=useExperience(s=>s.ready);
-  const setDpr=useThree(s=>s.setDpr),dpr=useThree(s=>s.viewport.dpr);
   const monitor=useRef({elapsed:0,frames:0,low:0,steps:0});
   useFrame((_,delta)=>{
     const state=monitor.current;
@@ -100,9 +99,16 @@ function AdaptiveQuality(){
     state.elapsed=0;state.frames=0;
     state.low=fps<22?state.low+1:0;
     if(state.low<3)return;
-    const next=Math.max(1,Math.round((dpr-.15)*100)/100);
-    if(next<dpr-.001){setDpr(next);state.low=0;state.steps++}
+    state.low=0;state.steps++;onLower();
   });
+  return null;
+}
+function ViewDpr({baseDpr,onDpr}:{baseDpr:number;onDpr:(dpr:number)=>void}){
+  const mode=useExperience(s=>s.mode),target=useExperience(s=>s.target);
+  useEffect(()=>{
+    const overview=mode==='overview'||(mode==='transitioning'&&target==='overview');
+    onDpr(overview?Math.min(baseDpr,1):baseDpr);
+  },[mode,target,baseDpr,onDpr]);
   return null;
 }
 function DetailReady({group,onCompiled}:{group:React.RefObject<THREE.Group|null>;onCompiled:()=>void}){
@@ -183,8 +189,10 @@ export function World(){
   const mobile=window.matchMedia('(max-width: 800px)').matches;
   const memory=(navigator as unknown as {deviceMemory?:number}).deviceMemory??8;
   const cores=navigator.hardwareConcurrency||8;
-  const dpr=Math.min(window.devicePixelRatio||1,memory<=4||cores<=4?1:mobile?1.15:1.5);
-  return <Canvas shadows="soft" dpr={dpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.autoUpdate=false}}>
-    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><AdaptiveQuality/><Scene/>
+  const baseDpr=Math.min(window.devicePixelRatio||1,memory<=4||cores<=4?1:mobile?1.15:1.5);
+  const [renderDpr,setRenderDpr]=useState(baseDpr);
+  const lowerDpr=useCallback(()=>setRenderDpr(current=>Math.max(1,Math.round((current-.15)*100)/100)),[]);
+  return <Canvas shadows="soft" dpr={renderDpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.autoUpdate=false}}>
+    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><AdaptiveQuality dpr={renderDpr} onLower={lowerDpr}/><ViewDpr baseDpr={baseDpr} onDpr={setRenderDpr}/><Scene/>
   </Canvas>;
 }

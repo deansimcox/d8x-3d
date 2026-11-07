@@ -149,12 +149,12 @@ export function Workshop(){
     </group>)}
     <mesh position={[0,4.61,3.38]}><shapeGeometry args={[gable]}/><meshStandardMaterial color={plaster}/></mesh>
     <Roof/>
-    <WritingDesk/>
-    <DeskChair/>
-    <DeveloperScreens onSelect={active?()=>useExperience.getState().openArchive('office'):undefined}/>
-    <Model name="computerKeyboard" position={[.85,2.08,-.63]} width={.78} tint="#d5c5ae"/>
-    <Model name="computerMouse" position={[1.47,2.08,-.62]} width={.17} tint="#a5a594"/>
     <DestinationDetail id="office">
+      <WritingDesk/>
+      <DeskChair/>
+      <DeveloperScreens onSelect={active?()=>useExperience.getState().openArchive('office'):undefined}/>
+      <Model name="computerKeyboard" position={[.85,2.08,-.63]} width={.78} tint="#d5c5ae"/>
+      <Model name="computerMouse" position={[1.47,2.08,-.62]} width={.17} tint="#a5a594"/>
       <Model name="officePlantPalm" position={[-2.72,.43,-2.53]} height={2.54} rotation={.58}/>
       <ModelInstances name="officePlantZZ" placements={officePlantsZZ}/>
       <Block position={[-1.76,.56,-2.74]} size={[.53,.27,.53]} color="#9d7357"/>
