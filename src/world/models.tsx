@@ -32,7 +32,7 @@ export function Model({name,position=[0,0,0],height,width,dimensions,scale=1,rot
   const factor=dimensions?dimensions.map((n,i)=>n/model.size.getComponent(i)) as Vec3:height?height/model.size.y:width?width/model.size.x:scale;
   return <group position={position} rotation={[0,rotation,0]} scale={factor} dispose={null} onClick={onSelect?e=>{e.stopPropagation();onSelect()}:undefined}><primitive object={object} position={model.offset}/></group>;
 }
-export type Placement={position:Vec3;height?:number;width?:number;rotation:number};
+export type Placement={position:Vec3;height:number;rotation:number};
 // Each source mesh is drawn once for the whole grove. Shared cached geometry,
 // textures and materials avoid a separate scene graph for every tree.
 export function ModelInstances({name,placements,wind=false}: {name:string;placements:Placement[];wind?:boolean}) {
@@ -49,7 +49,7 @@ export function ModelInstances({name,placements,wind=false}: {name:string;placem
     return Array.isArray(mesh.material)?mesh.material.map(bend):bend(mesh.material);
   }),[meshes,model,wind]);
   const matrices=useMemo(()=>placements.map(p=>{
-    const factor=p.width?p.width/model.size.x:(p.height??model.size.y)/model.size.y;
+    const factor=p.height/model.size.y;
     return new THREE.Matrix4().compose(new THREE.Vector3(...p.position),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),p.rotation),new THREE.Vector3(factor,factor,factor))
       .multiply(new THREE.Matrix4().makeTranslation(...model.offset.toArray() as Vec3));
   }),[placements,model]);

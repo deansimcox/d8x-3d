@@ -2,37 +2,37 @@
   {
     "file": "CommonTree_1.glb",
     "pack": "quaternius-nature",
-    "bytes": 228756
+    "bytes": 880788
   },
   {
     "file": "CommonTree_3.glb",
     "pack": "quaternius-nature",
-    "bytes": 207872
+    "bytes": 686192
   },
   {
     "file": "Pine_1.glb",
     "pack": "quaternius-nature",
-    "bytes": 159780
+    "bytes": 618760
   },
   {
     "file": "Bush_Common_Flowers.glb",
     "pack": "quaternius-nature",
-    "bytes": 162088
+    "bytes": 381388
   },
   {
     "file": "Fern_1.glb",
     "pack": "quaternius-nature",
-    "bytes": 99072
+    "bytes": 233300
   },
   {
     "file": "Flower_3_Group.glb",
     "pack": "quaternius-nature",
-    "bytes": 186788
+    "bytes": 430992
   },
   {
     "file": "Flower_4_Group.glb",
     "pack": "quaternius-nature",
-    "bytes": 194528
+    "bytes": 465456
   },
   {
     "file": "Rock_Medium_1.glb",
@@ -47,270 +47,270 @@
   {
     "file": "Roof_RoundTiles_6x8.glb",
     "pack": "quaternius-village",
-    "bytes": 405352
+    "bytes": 1013112
   },
   {
     "file": "Prop_Chimney.glb",
     "pack": "quaternius-village",
-    "bytes": 348848
+    "bytes": 905992
   },
   {
     "file": "Door_1_Round.glb",
     "pack": "quaternius-village",
-    "bytes": 251176
+    "bytes": 513452
   },
   {
     "file": "Window_Wide_Round1.glb",
     "pack": "quaternius-village",
-    "bytes": 249176
+    "bytes": 501568
   },
   {
     "file": "Prop_Vine1.glb",
     "pack": "quaternius-village",
-    "bytes": 18292
+    "bytes": 106004
   },
   {
     "file": "Prop_WoodenFence_Single.glb",
     "pack": "quaternius-village",
-    "bytes": 245556
+    "bytes": 481316
   },
   {
     "file": "desk.glb",
     "pack": "kenney-furniture",
-    "bytes": 4104
+    "bytes": 15048
   },
   {
     "file": "chairDesk.glb",
     "pack": "kenney-furniture",
-    "bytes": 6436
+    "bytes": 39016
   },
   {
     "file": "computerScreen.glb",
     "pack": "kenney-furniture",
-    "bytes": 3052
+    "bytes": 6404
   },
   {
     "file": "computerKeyboard.glb",
     "pack": "kenney-furniture",
-    "bytes": 2552
+    "bytes": 3476
   },
   {
     "file": "books.glb",
     "pack": "kenney-furniture",
-    "bytes": 3912
+    "bytes": 6864
   },
   {
     "file": "bookcaseOpen.glb",
     "pack": "kenney-furniture",
-    "bytes": 3944
+    "bytes": 18020
   },
   {
     "file": "pottedPlant.glb",
     "pack": "kenney-furniture",
-    "bytes": 3636
+    "bytes": 7576
   },
   {
     "file": "bench.glb",
     "pack": "kenney-furniture",
-    "bytes": 3164
+    "bytes": 10756
   },
   {
     "file": "rugDoormat.glb",
     "pack": "kenney-furniture",
-    "bytes": 2864
+    "bytes": 13812
   },
   {
     "file": "lampRoundTable.glb",
     "pack": "kenney-furniture",
-    "bytes": 3080
+    "bytes": 6604
   },
   {
     "file": "laptop.glb",
     "pack": "kenney-furniture",
-    "bytes": 3368
+    "bytes": 5540
   },
   {
     "file": "plantSmall2.glb",
     "pack": "kenney-furniture",
-    "bytes": 4180
+    "bytes": 12996
   },
   {
     "file": "rugRectangle.glb",
     "pack": "kenney-furniture",
-    "bytes": 2480
+    "bytes": 3188
   },
   {
     "file": "bear.glb",
     "pack": "kenney-furniture",
-    "bytes": 4336
+    "bytes": 11884
   },
   {
     "file": "kitchenCoffeeMachine.glb",
     "pack": "kenney-furniture",
-    "bytes": 4492
+    "bytes": 13332
   },
   {
     "file": "tableCoffee.glb",
     "pack": "kenney-furniture",
-    "bytes": 2772
+    "bytes": 8256
   },
   {
     "file": "computerMouse.glb",
     "pack": "kenney-furniture",
-    "bytes": 2344
+    "bytes": 5868
   },
   {
     "file": "speakerSmall.glb",
     "pack": "kenney-furniture",
-    "bytes": 3736
+    "bytes": 15244
   },
   {
     "file": "sideTableDrawers.glb",
     "pack": "kenney-furniture",
-    "bytes": 5476
+    "bytes": 19072
   },
   {
     "file": "building-a.glb",
     "pack": "kenney-city",
-    "bytes": 16856
+    "bytes": 113784
   },
   {
     "file": "building-c.glb",
     "pack": "kenney-city",
-    "bytes": 16396
+    "bytes": 107636
   },
   {
     "file": "building-f.glb",
     "pack": "kenney-city",
-    "bytes": 21072
+    "bytes": 153796
   },
   {
     "file": "building-h.glb",
     "pack": "kenney-city",
-    "bytes": 18772
+    "bytes": 132232
   },
   {
     "file": "building-j.glb",
     "pack": "kenney-city",
-    "bytes": 50296
+    "bytes": 445496
   },
   {
     "file": "detail-awning.glb",
     "pack": "kenney-city",
-    "bytes": 6488
+    "bytes": 10372
   },
   {
     "file": "building-skyscraper-a.glb",
     "pack": "kenney-city",
-    "bytes": 18704
+    "bytes": 116180
   },
   {
     "file": "building-skyscraper-c.glb",
     "pack": "kenney-city",
-    "bytes": 21640
+    "bytes": 154368
   },
   {
     "file": "building-l.glb",
     "pack": "kenney-city",
-    "bytes": 35264
+    "bytes": 295360
   },
   {
     "file": "apple.glb",
     "pack": "kenney-food",
-    "bytes": 17036
+    "bytes": 25260
   },
   {
     "file": "loaf-baguette.glb",
     "pack": "kenney-food",
-    "bytes": 17240
+    "bytes": 23716
   },
   {
     "file": "cup-tea.glb",
     "pack": "kenney-food",
-    "bytes": 17420
+    "bytes": 20672
   },
   {
     "file": "plate.glb",
     "pack": "kenney-food",
-    "bytes": 17272
+    "bytes": 19372
   },
   {
     "file": "croissant.glb",
     "pack": "kenney-food",
-    "bytes": 17500
+    "bytes": 25240
   },
   {
     "file": "cup-coffee.glb",
     "pack": "kenney-food",
-    "bytes": 17156
+    "bytes": 18768
   },
   {
     "file": "officePlantPalm.glb",
     "pack": "poly-pizza-houseplants",
-    "bytes": 5408,
+    "bytes": 14412,
     "source": "https://poly.pizza/m/VtJh4Irl4w",
     "license": "CC0-1.0"
   },
   {
     "file": "officePlantPothos.glb",
     "pack": "poly-pizza-houseplants",
-    "bytes": 37240,
+    "bytes": 92144,
     "source": "https://poly.pizza/m/JVoJ2itVzh",
     "license": "CC0-1.0"
   },
   {
     "file": "officePlantZZ.glb",
     "pack": "poly-pizza-houseplants",
-    "bytes": 99280,
+    "bytes": 347320,
     "source": "https://poly.pizza/m/0uJQPU1oAK",
     "license": "CC0-1.0"
   },
   {
     "file": "footballStadium.glb",
     "pack": "innerscene-stadium",
-    "bytes": 865760,
+    "bytes": 2239272,
     "source": "https://www.innerscene.com/tools/library/3d-parts/football-stadium-f7b93967",
     "license": "CC0-1.0"
   },
   {
     "file": "isletLighthouse.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 45048,
+    "bytes": 196792,
     "source": "https://poly.pizza/m/0t2ZYRBsqX-",
     "license": "CC-BY-3.0"
   },
   {
     "file": "woodlandDeer.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 294800,
+    "bytes": 1007564,
     "source": "https://poly.pizza/m/T6Cs7tmMHJ",
     "license": "CC0-1.0"
   },
   {
     "file": "ridgeTelescope.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 17100,
+    "bytes": 62720,
     "source": "https://poly.pizza/m/RjyTCQvA8b",
     "license": "CC0-1.0"
   },
   {
     "file": "skyFerry.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 13928,
+    "bytes": 58132,
     "source": "https://poly.pizza/m/BgSZXwmm7k",
     "license": "CC0-1.0"
   },
   {
     "file": "familySwing.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 166196,
+    "bytes": 410948,
     "source": "https://poly.pizza/m/3mFM6lFd9P9",
     "license": "CC-BY-3.0"
   },
   {
     "file": "familySandpit.glb",
     "pack": "poly-pizza-island-details",
-    "bytes": 6968,
+    "bytes": 28304,
     "source": "https://poly.pizza/m/07KqBahqHXK",
     "license": "CC-BY-3.0"
   }

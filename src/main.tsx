@@ -63,7 +63,7 @@ function FlightComplete({onContinue,onExit}:{onContinue:()=>void;onExit:()=>void
 
 function App(){
   const mode=useExperience(s=>s.mode),destination=useExperience(s=>s.destination),target=useExperience(s=>s.target),pending=useExperience(s=>s.pending);
-  const go=useExperience(s=>s.go),skip=useExperience(s=>s.skip),ready=useExperience(s=>s.ready),failed=useExperience(s=>s.failed),setReady=useExperience(s=>s.setReady);
+  const go=useExperience(s=>s.go),skip=useExperience(s=>s.skip),ready=useExperience(s=>s.ready),failed=useExperience(s=>s.failed);
   const returnToIntro=useExperience(s=>s.returnToIntro);
   const sound=useExperience(s=>s.sound),setSound=useExperience(s=>s.setSound),panelOpen=useExperience(s=>s.panelOpen),togglePanel=useExperience(s=>s.togglePanel);
   const archive=useExperience(s=>s.archive),openArchive=useExperience(s=>s.openArchive),closeArchive=useExperience(s=>s.closeArchive);
@@ -80,7 +80,6 @@ function App(){
   const reducedMotion=useReducedMotion();
   const [cloudRevealReady,setCloudRevealReady]=useState(false);
   const fallback=failed||!available,loading=loadWorld&&!fallback&&(!ready||(!reducedMotion&&!cloudRevealReady));
-  const detailing=loading&&loadWorld&&!fallback&&mode!=='welcome';
   const [revealComplete,setRevealComplete]=useState(false);
   const revealing=loadWorld&&ready&&!loading&&!fallback&&!revealComplete;
   const scene=destination==='overview'?null:scenes[destination],active=pending??(mode==='welcome'?null:mode==='transitioning'?target:destination);
@@ -150,9 +149,8 @@ function App(){
     const enabled=!sound;setSound(enabled);setAudioError(false);
     try{await setAudio(enabled,destination)}catch{setSound(false);setAudioError(true)}
   }
-  return <main className={`app mode-${mode}${fallback?' guide-mode':''}${loading?' is-loading':''}${detailing?' is-detailing':''}${revealing?' is-revealing':''}`}>
+  return <main className={`app mode-${mode}${fallback?' guide-mode':''}${loading?' is-loading':''}${revealing?' is-revealing':''}`}>
     <div className="world-canvas" ref={node=>{if(node)node.inert=loading}}>{fallback||!loadWorld?<IslandIllustration/>:<WorldBoundary><Suspense fallback={null}><World/></Suspense></WorldBoundary>}</div>
-    <div className="loading-drift" aria-hidden="true"><span/><span/><span/></div>
     <div className="wash" aria-hidden="true"/>
     <header className="topbar">
       <button className="brand" onClick={()=>{enterFocus.current=false;returnToIntro()}} aria-label="d8x.dev, back to intro" title="Back to intro"><img className="brand-symbol" src={`${import.meta.env.BASE_URL}favicon.svg`} width="28" height="28" alt=""/><span className="brand-name">d8x.dev</span></button>
@@ -175,7 +173,7 @@ function App(){
         <p>Lately I’ve been building with Next.js and Expo. The island brings together some of that work and a few things I care about outside it.</p>
       </div>
       <div className="welcome-actions">
-        <button className="primary-button" onClick={()=>{enterFocus.current=true;move('overview');setReady(false)}}>{fallback?'Explore the guide':'Explore my portfolio'} <ArrowRight size={18} aria-hidden="true" focusable="false"/></button>
+        <button className="primary-button" onClick={()=>{enterFocus.current=true;move('overview')}}>{fallback?'Explore the guide':'Explore my portfolio'} <ArrowRight size={18} aria-hidden="true" focusable="false"/></button>
         <div className="archive-shortcuts">
           <a href="#projects" aria-haspopup="dialog"><span className="link-underline">View projects</span></a>
           <a href="#work" aria-haspopup="dialog"><span className="link-underline">Work history</span></a>
