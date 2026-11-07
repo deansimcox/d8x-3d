@@ -92,7 +92,7 @@ function AdaptiveQuality({dpr,onLower}:{dpr:number;onLower:()=>void}){
   const monitor=useRef({elapsed:0,frames:0,low:0,steps:0});
   useFrame((_,delta)=>{
     const state=monitor.current;
-    if(reduced||!ready||state.steps>=4||dpr<=1)return;
+    if(reduced||!ready||state.steps>=4||dpr<=.4)return;
     state.elapsed+=delta;state.frames++;
     if(state.elapsed<2)return;
     const fps=state.frames/state.elapsed;
@@ -103,12 +103,42 @@ function AdaptiveQuality({dpr,onLower}:{dpr:number;onLower:()=>void}){
   });
   return null;
 }
-function ViewDpr({baseDpr,onDpr}:{baseDpr:number;onDpr:(dpr:number)=>void}){
-  const mode=useExperience(s=>s.mode),target=useExperience(s=>s.target);
+function FrameGate({active,onLower,onSettled}:{active:boolean;onLower:()=>void;onSettled:()=>void}){
+  const reduced=useReducedMotion();
+  const state=useRef({start:0,warmup:0,frames:0,total:0,steps:0,done:false});
+  useEffect(()=>{if(active&&reduced)onSettled()},[active,reduced,onSettled]);
+  useFrame((_,delta)=>{
+    const gate=state.current;
+    if(!active||reduced||gate.done)return;
+    const now=performance.now();
+    const ms=delta*1000;
+    if(!gate.start){
+      if(ms>500)return;
+      gate.start=now;
+      return;
+    }
+    if(now-gate.start>10000){gate.done=true;onSettled();return}
+    if(ms>500)return;
+    if(gate.warmup<8){gate.warmup++;return}
+    gate.frames++;gate.total+=ms;
+    if(gate.frames<12)return;
+    const average=gate.total/gate.frames;
+    gate.frames=0;gate.total=0;gate.warmup=0;
+    if(average<=18){gate.done=true;onSettled();return}
+    if(gate.steps<4){gate.steps++;onLower();}
+    else{gate.done=true;onSettled()}
+  });
+  return null;
+}
+function ViewDpr({baseDpr,overviewDpr,onDpr}:{baseDpr:number;overviewDpr:number;onDpr:(dpr:number)=>void}){
+  const mode=useExperience(s=>s.mode),target=useExperience(s=>s.target),destination=useExperience(s=>s.destination);
+  const category=mode==='welcome'?'welcome':(mode==='transitioning'?target:destination)==='overview'?'overview':'scene';
+  const last=useRef<string|null>(null);
   useEffect(()=>{
-    const overview=mode==='overview'||(mode==='transitioning'&&target==='overview');
-    onDpr(overview?Math.min(baseDpr,1):baseDpr);
-  },[mode,target,baseDpr,onDpr]);
+    if(last.current===category)return;
+    last.current=category;
+    onDpr(category==='overview'?overviewDpr:baseDpr);
+  },[category,overviewDpr,baseDpr,onDpr]);
   return null;
 }
 function DetailReady({group,onCompiled}:{group:React.RefObject<THREE.Group|null>;onCompiled:()=>void}){
@@ -128,20 +158,22 @@ function DetailReady({group,onCompiled}:{group:React.RefObject<THREE.Group|null>
   },[gl,scene,camera,invalidate,group,onCompiled]);
   return null;
 }
-function Scene(){
+function Scene({onLower}:{onLower:()=>void}){
   const terrain=useRef<THREE.Group>(null);
   const detail=useRef<THREE.Group>(null);
   const skyLight=useRef<THREE.HemisphereLight>(null),sun=useRef<THREE.DirectionalLight>(null),fill=useRef<THREE.DirectionalLight>(null);
   const mode=useExperience(s=>s.mode);
   const welcome=mode==='welcome';
   const setReady=useExperience(s=>s.setReady);
+  const ready=useExperience(s=>s.ready);
   const reduced=useReducedMotion();
   const [compiling,setCompiling]=useState(true);
   const [heroReady,setHeroReady]=useState(false);
   const [showDetail,setShowDetail]=useState(false);
   const [detailReady,setDetailReady]=useState(false);
   const finishCompile=useCallback(()=>{setCompiling(false);setHeroReady(true)},[]);
-  const finishDetail=useCallback(()=>{setDetailReady(true);setReady(true)},[setReady]);
+  const finishDetail=useCallback(()=>setDetailReady(true),[]);
+  const settleDetail=useCallback(()=>setReady(true),[setReady]);
   useEffect(()=>{if(!welcome)setShowDetail(true)},[welcome]);
   useEffect(()=>{if(showDetail&&heroReady&&!detailReady)setReady(false)},[showDetail,heroReady,detailReady,setReady]);
   useFrame((_,delta)=>{
@@ -179,6 +211,7 @@ function Scene(){
         <group name="markers"><Markers terrain={terrain}/></group>
       </group>
       <DetailReady group={detail} onCompiled={finishDetail}/>
+      <FrameGate active={showDetail&&detailReady&&!ready} onLower={onLower} onSettled={settleDetail}/>
     </Suspense>}
     <group name="loading-clouds"><LoadingClouds/></group>
   </>;
@@ -191,8 +224,18 @@ export function World(){
   const cores=navigator.hardwareConcurrency||8;
   const baseDpr=Math.min(window.devicePixelRatio||1,memory<=4||cores<=4?1:mobile?1.15:1.5);
   const [renderDpr,setRenderDpr]=useState(baseDpr);
-  const lowerDpr=useCallback(()=>setRenderDpr(current=>Math.max(1,Math.round((current-.15)*100)/100)),[]);
+  const [overviewDpr,setOverviewDpr]=useState(Math.min(baseDpr,1));
+  const dprRef=useRef(baseDpr);
+  const applyDpr=useCallback((value:number)=>{dprRef.current=value;setRenderDpr(value)},[]);
+  const lowerDpr=useCallback(()=>{
+    const next=Math.max(.4,Math.round((dprRef.current-.15)*100)/100);
+    if(next<dprRef.current)applyDpr(next);
+  },[applyDpr]);
+  const lowerOverview=useCallback(()=>{
+    const next=Math.max(.4,Math.round((dprRef.current-.15)*100)/100);
+    if(next<dprRef.current){setOverviewDpr(next);applyDpr(next)}
+  },[applyDpr]);
   return <Canvas shadows="soft" dpr={renderDpr} frameloop={reduced&&!flight?'demand':'always'} gl={{antialias:true,alpha:false,powerPreference:'high-performance'}} camera={{position:poses.welcome.position,fov:42,near:.2,far:720}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;gl.outputColorSpace=THREE.SRGBColorSpace;gl.shadowMap.autoUpdate=false}}>
-    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><AdaptiveQuality dpr={renderDpr} onLower={lowerDpr}/><ViewDpr baseDpr={baseDpr} onDpr={setRenderDpr}/><Scene/>
+    <Wind/><CameraRig/><ContextWatcher/><FrameMetrics/><AdaptiveQuality dpr={renderDpr} onLower={lowerDpr}/><ViewDpr baseDpr={baseDpr} overviewDpr={overviewDpr} onDpr={applyDpr}/><Scene onLower={lowerOverview}/>
   </Canvas>;
 }

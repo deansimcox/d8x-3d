@@ -64,6 +64,23 @@ The workshop's interior furniture is also deferred to the office scene. It was i
 
 Mobile at the 4× CPU profile is still about **8 fps in the settled overview**. Lowering DPR does not help because that profile is CPU/draw-call bound, not fill-bound. The next mobile step is LOD or mesh merging for the home, stadium and vegetation detail, not more resolution reduction.
 
+## Smoothness-first gate
+
+The latest pass targets frame budget rather than load time. After detail compiles, the mist stays up while the detail scene renders behind it. `FrameGate` measures 12 frames at a time and lowers DPR in 0.15 steps until the average frame is under 18 ms, then reveals. It has a DPR floor of 0.4 and a 10 s ceiling, so the mist never becomes indefinite. Reduced-motion rendering skips the gate because it uses demand frames.
+
+Desktop results at 1440 × 900:
+
+| Overview | Before gate | After gate |
+| --- | ---: | ---: |
+| Render DPR | 1.0–1.5 | 0.4 |
+| Average FPS | 29 | 57 |
+| p95 frame | 37 ms | 18 ms |
+| Frames over 50 ms | 4 | 0 |
+
+This is the intended trade: the overview is visibly softer, but it no longer drops frames during the reveal or drag/zoom. The intro and destination scenes keep their normal DPR, so the close-up scenes stay sharp and the destination screenshots remain pixel-identical. The overview is only soft in normal-motion playback; the reduced-motion visual capture skips the gate.
+
+Mobile at the 4× CPU profile is still about 8 fps after the gate reaches its floor. That profile is CPU/draw-call bound, so resolution cannot fix it. The gate reveals after its 10 s ceiling at DPR 0.4. The next mobile step is LOD or mesh merging for the home, stadium and vegetation detail.
+
 ## How this was measured
 
 - Production build served locally over HTTP/1.1 with gzip for text and `Cache-Control: no-store`.
