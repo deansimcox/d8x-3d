@@ -19,6 +19,7 @@ import {WoodlandDeer} from './woodlandDeer';
 import {RiversideRobin} from './riversideRobin';
 import {DestinationDetail} from './DestinationDetail';
 import {LoadingClouds} from './LoadingClouds';
+import {SummitBeacon} from './SummitBeacon';
 
 function Wind(){
   const reduced=useReducedMotion();
@@ -90,7 +91,7 @@ function Scene(){
     <hemisphereLight ref={skyLight} args={['#fff5e2','#83947d',1.75]}/>
     <directionalLight ref={sun} position={[-65,64,40]} intensity={2.13} color="#ffe3bb" castShadow shadow-mapSize={[shadowSize,shadowSize]} shadow-camera-left={-69} shadow-camera-right={69} shadow-camera-top={65} shadow-camera-bottom={-66} shadow-camera-far={200} shadow-normalBias={.055} shadow-bias={-.0003}/>
     <directionalLight ref={fill} position={[44,24,-45]} intensity={.75} color="#c5ddd1"/>
-    <Atmosphere/><group ref={terrain}><Terrain/></group><Trails/><LoadingClouds/>
+    <Atmosphere/><group ref={terrain}><Terrain/></group><Trails/><LoadingClouds/><SummitBeacon/>
     <Suspense fallback={null}><Vegetation/><Waterside/><Workshop/><City/><Stadium/><Picnic/><Home/>
     <DestinationDetail id="nature"><WoodlandDeer/></DestinationDetail>`n    <DestinationDetail id="nature"><RiversideRobin/></DestinationDetail>
     {welcome&&<Avatar/>}<Markers terrain={terrain}/><Ready/></Suspense>

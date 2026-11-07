@@ -19,6 +19,12 @@
 .world-canvas canvas.is-panning{cursor:grabbing}
 .world-canvas canvas:focus-visible{outline:2px solid #faf5e8;outline-offset:-4px}
 .island-loading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+.summit-beacon{position:relative;width:58px;height:58px;display:grid;place-items:center;pointer-events:none;will-change:transform,opacity}
+.beacon-halo{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(closest-side,#fff6e4e8,#fff6e466 46%,#b7c7c700 74%);will-change:transform,opacity}
+.beacon-orbit{position:absolute;inset:5px;border:1px solid #fff6e4d9;border-radius:50%;will-change:transform}
+.beacon-spark{position:absolute;top:-2.5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff6e4;box-shadow:0 0 8px #fff6e4,0 0 16px #fff6e499}
+.beacon-star{width:11px;height:11px;background:#694b35;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);box-shadow:0 0 0 3px #fff6e43d;will-change:transform}
+.beacon-twinkle{position:absolute;top:4px;right:2px;width:4px;height:4px;border-radius:50%;background:#fff6e4;box-shadow:0 0 6px #fff6e4;will-change:transform,opacity}
 @media(max-width:800px){
   .app{--mobile-edge-gap:13px}
   .edition,.edge-mark{display:none}.topbar{padding:var(--mobile-edge-gap) 15px}.brand{font-size:9px;gap:8px}.brand-symbol{width:23px;height:23px}.header-actions{gap:6px}.wash{background:linear-gradient(0deg,#f1e7cae8 9%,#f1e7ca77 29%,transparent 61%)}
