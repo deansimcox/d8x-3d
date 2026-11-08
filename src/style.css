@@ -1,4 +1,4 @@
-:root{font-family:'DM Sans',system-ui,sans-serif;color:#253c31;background:#d6e2cf;font-synthesis:none;--ink:#273e32;--paper:#f9f4e7;--muted:#495e50;--rust:#8d543b;--serif:Fraunces,Georgia,serif;--skeleton-dark:#cfc4ab;--skeleton-light:#eee5d2;--skeleton-edge:#b8ac9255}
+:root{font-family:'DM Sans',system-ui,sans-serif;color:#253c31;background:#d6e2cf;font-synthesis:none;--ink:#273e32;--paper:#f9f4e7;--muted:#495e50;--rust:#8d543b;--serif:Fraunces,Georgia,serif;--skeleton-dark:#d4cab4;--skeleton-light:#f0e8d8;--skeleton-edge:#bdb19855}
 *{box-sizing:border-box}html,body,#root{width:100%;height:100%;margin:0}button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid #8c472c;outline-offset:4px}button:disabled{cursor:wait}button,dialog{ -webkit-tap-highlight-color:transparent }
 .app{position:relative;isolation:isolate;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 66% 38%,#f5ebcf,#c6d9ce 76%)}
 .world-canvas,.wash{position:absolute;inset:0}.world-canvas canvas{display:block}.wash{pointer-events:none;z-index:4;background:linear-gradient(90deg,#f6ecd1bc,transparent 53%);opacity:0;transition:opacity .3s}.mode-welcome .wash{opacity:1}.mode-overview .wash{opacity:.57}
@@ -174,19 +174,19 @@
 }
 .dock:not(:has([aria-current=page])) .dock-highlight{opacity:0}
 .is-loading :is(.topbar,.welcome-actions,.profile-links,.brand-explainer,.dock,.scene-panel,.transition-status,.flight-launch){visibility:hidden}
-.is-loading :is(.brand,.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,p,.detail-button,.text-button)){position:relative}
-.is-loading :where(.brand,.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,p,.detail-button,.text-button))::after{
+.is-loading .brand{visibility:visible}
+.is-loading :is(.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,p,.detail-button,.text-button)){position:relative}
+.is-loading :where(.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,p,.detail-button,.text-button))::after{
   content:"";position:absolute;inset:0;visibility:visible;pointer-events:none;border-radius:9px;
   background:linear-gradient(105deg,var(--skeleton-dark) 32%,var(--skeleton-light) 48%,var(--skeleton-dark) 64%);background-size:245% 100%;
 }
-.is-loading :is(.brand,.topbar .icon-button,.welcome-actions :is(button,a),.dock-item,.flight-launch)::after{box-shadow:inset 0 0 0 1px var(--skeleton-edge)}
+.is-loading :is(.topbar .icon-button,.welcome-actions :is(button,a),.dock-item,.flight-launch)::after{box-shadow:inset 0 0 0 1px var(--skeleton-edge)}
 .is-loading :is(.topbar .icon-button,.panel-toggle,.welcome-actions .primary-button)::after{border-radius:999px}
-.is-loading .brand::after{border-radius:12px}
 .is-loading .edition::after{inset:-3px -8px;border-radius:999px}
 .is-loading :is(.archive-shortcuts a,.profile-links a,.intro-credits,.brand-explainer,.scene-panel .text-button)::after{inset:35% 0}
 .is-loading :is(.dock,.scene-panel:not([hidden]),.transition-status)::before{
-  content:"";position:absolute;inset:0;visibility:visible;pointer-events:none;border:1px solid #e7dbc5;
-  border-radius:inherit;background:#f6efdfe8;box-shadow:0 8px 30px #29463520;
+  content:"";position:absolute;inset:0;visibility:visible;pointer-events:none;border:1px solid #e9dec9;
+  border-radius:inherit;background:#f7f1e4e8;box-shadow:0 8px 30px #29463520;
 }
 .is-loading .dock-item::before{content:"";position:absolute;top:10px;left:50%;width:18px;height:18px;transform:translateX(-50%);visibility:visible;pointer-events:none;border-radius:6px;background:var(--skeleton-dark)}
 .is-loading .dock-item::after{inset:auto 22% 11px;height:7px;border-radius:999px}
@@ -198,7 +198,7 @@
 }
 .is-loading .transition-status::after{content:"";position:absolute;inset:12px;visibility:visible;pointer-events:none;border-radius:999px;background:var(--skeleton-dark)}
 @media(prefers-reduced-motion:no-preference){
-  .is-loading :is(.brand,.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,.detail-button,.text-button))::after{animation:skeleton-sweep 2s ease-in-out infinite}
+  .is-loading :is(.edition,.topbar .icon-button,.welcome-actions :is(button,a),.profile-links :is(button,a),.brand-explainer,.dock-item,.flight-launch,.scene-panel :is(.eyebrow,.panel-toggle,.collapsed-label,h2,.detail-button,.text-button))::after{animation:skeleton-sweep 2s ease-in-out infinite}
   @keyframes skeleton-sweep{from{background-position:100% 0}to{background-position:-72% 0}}
 }
 
