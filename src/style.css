@@ -272,9 +272,8 @@
 
 @media(max-width:800px){
   .welcome .eyebrow{display:inline-block;padding:5px 8px;border-radius:6px;background:var(--paper)}
-  .mode-welcome .welcome h1{position:relative;isolation:isolate;text-shadow:0 1px 0 #fff9ed,0 0 7px #f9f4e7d9,0 0 16px #f9f4e7a8}
-  .mode-welcome .welcome h1::before{content:"";position:absolute;z-index:-1;inset:-8px -18px -6px -10px;border-radius:48%;background:radial-gradient(ellipse at 36% 52%,#f9f4e7e8 0%,#f9f4e7c4 44%,#f9f4e700 76%);pointer-events:none}
-  .mode-welcome .welcome h1 i{text-shadow:0 1px 0 #fff9ed,0 0 9px #f9f4e7f0,0 0 20px #f9f4e7bd}
+  .mode-welcome .welcome h1{text-shadow:1px 0 0 #fff9ed,-1px 0 0 #fff9ed,0 1px 0 #fff9ed,0 -1px 0 #fff9ed,0 0 7px #f9f4e7d9,0 0 16px #f9f4e7a8}
+  .mode-welcome .welcome h1 i{text-shadow:1px 0 0 #fff9ed,-1px 0 0 #fff9ed,0 1px 0 #fff9ed,0 -1px 0 #fff9ed,0 0 9px #f9f4e7f0,0 0 20px #f9f4e7bd}
   .mode-welcome .welcome p{text-shadow:0 0 9px #f9f4e7c7,0 1px 0 #fff9edb8}
 }
 
