@@ -102,7 +102,11 @@ function App(){
       const pauseAfterHi=index>=3?.22:0;
       animations.push(animate(letter,{opacity:[0,1]},{delay:.4+index*.062+pauseAfterHi,duration:.045}));
     });
-    animations.push(animate(intro.querySelectorAll('.welcome-wave-slot, .welcome-avatar'),{
+    animations.push(animate(intro.querySelectorAll('.welcome-avatar'),{
+      opacity:[0,1,1,1],
+      transform:['translateY(.58em) scale(.24)','translateY(-.17em) scale(1.09)','translateY(.035em) scale(.98)','translateY(0) scale(1)'],
+    },{delay:0,duration:.59,times:[0,.58,.83,1],ease:'easeOut'}));
+    animations.push(animate(intro.querySelectorAll('.welcome-wave-slot'),{
       opacity:[0,1,1,1],
       transform:['translateY(.58em) scale(.24)','translateY(-.17em) scale(1.09)','translateY(.035em) scale(.98)','translateY(0) scale(1)'],
     },{delay:1.45,duration:.59,times:[0,.58,.83,1],ease:'easeOut'}));
