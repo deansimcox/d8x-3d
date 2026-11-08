@@ -91,7 +91,7 @@ function SoundPrompt({onChoose}:{onChoose:(enabled:boolean)=>void}){
 }
 
 function App(){
-  const mode=useExperience(s=>s.mode),destination=useExperience(s=>s.destination),target=useExperience(s=>s.target),pending=useExperience(s=>s.pending);
+  const mode=useExperience(s=>s.mode),destination=useExperience(s=>s.destination),target=useExperience(s=>s.target),pending=useExperience(s=>s.pending),returning=useExperience(s=>s.returning);
   const go=useExperience(s=>s.go),skip=useExperience(s=>s.skip),ready=useExperience(s=>s.ready),failed=useExperience(s=>s.failed);
   const returnToIntro=useExperience(s=>s.returnToIntro);
   const sound=useExperience(s=>s.sound),setSound=useExperience(s=>s.setSound),panelOpen=useExperience(s=>s.panelOpen),togglePanel=useExperience(s=>s.togglePanel);
@@ -112,7 +112,7 @@ function App(){
   const fallback=failed||!available,loading=loadWorld&&!fallback&&(!ready||(!reducedMotion&&!cloudRevealReady));
   const [revealComplete,setRevealComplete]=useState(false);
   const revealing=loadWorld&&ready&&!loading&&!fallback&&!revealComplete;
-  const scene=destination==='overview'?null:scenes[destination],active=pending??(mode==='welcome'?null:mode==='transitioning'?target:destination);
+  const scene=destination==='overview'?null:scenes[destination],active=pending??(mode==='welcome'||returning?null:mode==='transitioning'?target:destination);
   const move=(id:Destination)=>go(id);
   const overviewTitle=useRef<HTMLHeadingElement>(null),enterFocus=useRef(false);
   const flightButton=useRef<HTMLButtonElement>(null),restoreFlightFocus=useRef(false);
@@ -234,7 +234,7 @@ function App(){
       <button className="brand-explainer" aria-haspopup="dialog" onClick={()=>setExplainerOpen(true)}><Info size={14} aria-hidden="true" focusable="false"/> Why d8x?</button>
       {fallback&&<span className="loading">3D is unavailable. The illustrated guide is open.</span>}
     </section>}
-    {mode==='transitioning'&&<div className="transition-status" role="status"><span className="pulse-dot"/> {target==='overview'?'Back to the island':`Travelling to ${scenes[target].label}`} <button onClick={skip}><SkipForward size={16} aria-hidden="true" focusable="false"/> Skip</button></div>}
+    {mode==='transitioning'&&<div className="transition-status" role="status"><span className="pulse-dot"/> {returning?'Back to the intro':target==='overview'?'Back to the island':`Travelling to ${scenes[target].label}`} <button onClick={skip}><SkipForward size={16} aria-hidden="true" focusable="false"/> Skip</button></div>}
     {mode==='overview'&&<section className="overview-intro" aria-labelledby="overview-title"><div className="eyebrow">MY PORTFOLIO</div><h2 id="overview-title" ref={overviewTitle} tabIndex={-1}>Work &amp;<br/> <i>life.</i></h2><p>{fallback?'Pick a stop to explore my work and life away from the desk.':'Drag to turn the island. Scroll or pinch to zoom.'}</p>
       {!fallback&&<button className="detail-button flight-launch" ref={flightButton} onClick={startFlight}><Plane size={16} aria-hidden="true" focusable="false"/> Fly the biplane</button>}
       <button className="text-button overview-back" onClick={returnToIntro}><ArrowLeft size={16} aria-hidden="true" focusable="false"/> Back to intro</button>

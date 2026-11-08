@@ -39,6 +39,19 @@ function introGlide(from:THREE.Vector3,to:THREE.Vector3){
     position.set(Math.sin(angle)*radius,THREE.MathUtils.lerp(from.y,to.y,progress),Math.cos(angle)*radius);
   };
 }
+function outroGlide(from:THREE.Vector3,to:THREE.Vector3){
+  const heading=Math.atan2(from.x,from.z),arrival=Math.atan2(to.x,to.z);
+  // Land exactly on the intro heading. A fixed -overviewTurn leaves a visible
+  // snap at the end whenever the island has orbited or been dragged since the
+  // forward journey began.
+  const turn=Math.atan2(Math.sin(arrival-heading),Math.cos(arrival-heading));
+  const startRadius=Math.hypot(from.x,from.z),endRadius=Math.hypot(to.x,to.z);
+  return (t:number,position:THREE.Vector3)=>{
+    const progress=ease(t),angle=heading+turn*progress;
+    const radius=THREE.MathUtils.lerp(startRadius,endRadius,progress);
+    position.set(Math.sin(angle)*radius,THREE.MathUtils.lerp(from.y,to.y,progress),Math.cos(angle)*radius);
+  };
+}
 function flightPath(from:THREE.Vector3,to:THREE.Vector3,destination:Destination){
   const approach=vec(workshopApproach),dx=from.x-anchors.office[0],dz=from.z-anchors.office[2];
   const localX=dx*Math.cos(workshopAngle)-dz*Math.sin(workshopAngle);
@@ -90,7 +103,7 @@ export function CameraRig() {
       offset.current={x:0,y:0};
       wasFlying.current=false;
     }
-    const id=state.mode==='welcome'?'welcome':travel?state.target:state.destination;
+    const id=state.mode==='welcome'?'welcome':travel?(state.returning?'welcome':state.target):state.destination;
     const enteringOverview=travel&&id==='overview'&&welcomeOrbit.current>0&&!reduced;
     if(id!=='welcome'||reduced)welcomeOrbit.current=0;
     if(id!=='overview'||reduced)overviewYaw.current=0;
@@ -129,7 +142,7 @@ export function CameraRig() {
         const destination=vec(pose.position);
         if(id==='overview')destination.applyAxisAngle(worldUp,overviewYaw.current);
         const from=camera.position.clone();
-        const move=enteringOverview?introGlide(from,destination):flightPath(from,destination,state.target);
+        const move=state.returning?outroGlide(from,destination):enteringOverview?introGlide(from,destination):flightPath(from,destination,state.target);
         journey.current={serial:state.serial,start:clock.elapsedTime,duration:id==='office'?3.85:THREE.MathUtils.clamp(2.35+from.distanceTo(destination)/85,2.5,4),move,look:look.current.clone(),fov:camera.fov,offsetX:offset.current.x,offsetY:offset.current.y,entering:id==='office'};
       }
       const flight=journey.current,t=Math.min(1,(clock.elapsedTime-flight.start)/flight.duration),k=ease(t);
@@ -139,7 +152,7 @@ export function CameraRig() {
         look.current.lerp(vec(pose.target),ease(Math.max(0,(t-.70)/.30)));
       }else{
         look.current.copy(flight.look).lerp(vec(pose.target),k);
-        if(id!=='overview')look.current.lerp(new THREE.Vector3(0,10,0),Math.sin(k*Math.PI)*.22);
+        if(id!=='overview'&&!state.returning)look.current.lerp(new THREE.Vector3(0,10,0),Math.sin(k*Math.PI)*.22);
       }
       camera.fov=THREE.MathUtils.lerp(flight.fov,fov,k);
       offset.current={x:THREE.MathUtils.lerp(flight.offsetX,x,k),y:THREE.MathUtils.lerp(flight.offsetY,y,k)};
