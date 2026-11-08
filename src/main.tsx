@@ -19,6 +19,13 @@ function linkedArchive():'office'|'city'|null{
   if(location.hash==='#work')return 'city';
   return null;
 }
+const soundChoiceKey='d8x.sound-choice';
+function readSoundChoice():'on'|'off'|null{
+  try{const value=localStorage.getItem(soundChoiceKey);return value==='on'||value==='off'?value:null}catch{return null}
+}
+function rememberSound(enabled:boolean){
+  try{localStorage.setItem(soundChoiceKey,enabled?'on':'off')}catch{/* Storage can be disabled. */}
+}
 
 class WorldBoundary extends React.Component<{children:React.ReactNode},{failed:boolean}>{
   state={failed:false};
@@ -61,6 +68,28 @@ function FlightComplete({onContinue,onExit}:{onContinue:()=>void;onExit:()=>void
   </dialog>;
 }
 
+function SoundPrompt({onChoose}:{onChoose:(enabled:boolean)=>void}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const quiet=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    const element=dialog.current;
+    if(element&&!element.open)element.showModal();
+    quiet.current?.focus({preventScroll:true});
+    return ()=>element?.close();
+  },[]);
+  return <dialog ref={dialog} className="sound-prompt" aria-labelledby="sound-prompt-title" aria-describedby="sound-prompt-copy"
+    onCancel={event=>{event.preventDefault();onChoose(false)}}
+    onClick={event=>{if(event.target===event.currentTarget)onChoose(false)}}>
+    <span className="eyebrow">AMBIENT SOUND</span>
+    <h2 id="sound-prompt-title">Should the island make a sound?</h2>
+    <p id="sound-prompt-copy">Add gentle wind, water and wildlife while you explore. You can change this any time from the speaker button.</p>
+    <div className="sound-prompt-actions">
+      <button className="primary-button" onClick={()=>onChoose(true)}><Volume2 size={17} aria-hidden="true" focusable="false"/> Sound on</button>
+      <button ref={quiet} className="detail-button" onClick={()=>onChoose(false)}><VolumeX size={17} aria-hidden="true" focusable="false"/> Keep it quiet</button>
+    </div>
+  </dialog>;
+}
+
 function App(){
   const mode=useExperience(s=>s.mode),destination=useExperience(s=>s.destination),target=useExperience(s=>s.target),pending=useExperience(s=>s.pending);
   const go=useExperience(s=>s.go),skip=useExperience(s=>s.skip),ready=useExperience(s=>s.ready),failed=useExperience(s=>s.failed);
@@ -74,6 +103,7 @@ function App(){
   const [directArchive,setDirectArchive]=useState(linkedArchive);
   const [creditsOpen,setCreditsOpen]=useState(false);
   const [explainerOpen,setExplainerOpen]=useState(false);
+  const [soundPrompt,setSoundPrompt]=useState(false);
   const [loadWorld,setLoadWorld]=useState(()=>!linkedArchive());
   const [audioError,setAudioError]=useState(false);
   const [available]=useState(supportsWebGL);
@@ -148,9 +178,23 @@ function App(){
     setDirectArchive(null);
     setLoadWorld(true);
   }
-  async function toggleSound(){
-    const enabled=!sound;setSound(enabled);setAudioError(false);
-    try{await setAudio(enabled,destination)}catch{setSound(false);setAudioError(true)}
+  async function applySound(enabled:boolean){
+    setSound(enabled);setAudioError(false);rememberSound(enabled);
+    try{await setAudio(enabled,destination)}catch{setSound(false);setAudioError(true);rememberSound(false)}
+  }
+  async function toggleSound(){await applySound(!sound)}
+  function explore(){
+    enterFocus.current=true;
+    const choice=readSoundChoice();
+    if(fallback||choice||sound){
+      if(choice==='on'&&!sound)void applySound(true);
+      else if(choice==='off'&&sound)void applySound(false);
+      move('overview');return;
+    }
+    setSoundPrompt(true);
+  }
+  function chooseSound(enabled:boolean){
+    setSoundPrompt(false);void applySound(enabled);move('overview');
   }
   return <main className={`app mode-${mode}${fallback?' guide-mode':''}${loading?' is-loading':''}${revealing?' is-revealing':''}`}>
     <div className="world-canvas" ref={node=>{if(node)node.inert=loading}}>{fallback||!loadWorld?<IslandIllustration/>:<WorldBoundary><Suspense fallback={null}><World/></Suspense></WorldBoundary>}</div>
@@ -176,7 +220,7 @@ function App(){
         <p>Lately I’ve been building with Next.js and Expo. The island brings together some of that work and a few things I care about outside it.</p>
       </div>
       <div className="welcome-actions">
-        <button className="primary-button" onClick={()=>{enterFocus.current=true;move('overview')}}>{fallback?'Explore the guide':'Explore my portfolio'} <ArrowRight size={18} aria-hidden="true" focusable="false"/></button>
+        <button className="primary-button" onClick={explore}>{fallback?'Explore the guide':'Explore my portfolio'} <ArrowRight size={18} aria-hidden="true" focusable="false"/></button>
         <div className="archive-shortcuts">
           <a href="#projects" aria-haspopup="dialog"><span className="link-underline">View projects</span></a>
           <a href="#work" aria-haspopup="dialog"><span className="link-underline">Work history</span></a>
@@ -216,6 +260,7 @@ function App(){
     {directArchive?<Details key={directArchive} id={directArchive} direct onClose={closeDirectArchive}/>:archive&&<Details key={archive.id} {...archive} onClose={closeArchive}/>}
     {creditsOpen&&<Credits onClose={()=>setCreditsOpen(false)}/>}
     {explainerOpen&&<BrandExplainer onClose={()=>setExplainerOpen(false)}/>}
+    {soundPrompt&&<SoundPrompt onChoose={chooseSound}/>}
     {loading&&<div className="island-loading" role="status">The island is coming into view</div>}
     <Dock active={active} move={move}/>
     <footer className="edge-mark"><svg width="9" height="9" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 0Q7 5 12 6Q7 7 6 12Q5 7 0 6Q5 5 6 0Z" fill="currentColor"/></svg> DEAN / SENIOR FRONTEND ENGINEER</footer>

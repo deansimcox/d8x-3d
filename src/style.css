@@ -303,3 +303,15 @@
 .flight-complete-actions{display:flex;flex-wrap:wrap;gap:10px}
 .flight-complete-actions button{justify-content:center;flex:1 0 auto;min-height:48px;margin:0}
 .flight-complete-actions .primary-button{gap:9px}
+.sound-prompt{width:min(420px,calc(100% - 28px));padding:clamp(22px,5vw,30px);border:1px solid #fff9ec;border-radius:22px;background:#faf5e8;color:var(--ink);box-shadow:0 18px 70px #1c362c45}
+.sound-prompt::backdrop{background:#233d35a6;backdrop-filter:blur(5px)}
+.sound-prompt h2{font:600 clamp(28px,5vw,38px)/1.03 var(--serif);letter-spacing:-.04em;margin:8px 0 10px}
+.sound-prompt p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}
+.sound-prompt-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.sound-prompt-actions button{flex:1 1 150px;justify-content:center;min-height:48px;margin:0}
+.sound-prompt .primary-button{gap:9px;padding-inline:16px}
+.sound-prompt .detail-button{background:#e4e8d9}
+.sound-prompt[open]{animation:sound-in .32s cubic-bezier(.17,.8,.22,1) both}
+.sound-prompt[open]::backdrop{animation:sound-veil-in .28s ease-out both}
+@keyframes sound-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sound-veil-in{from{opacity:0}to{opacity:1}}
