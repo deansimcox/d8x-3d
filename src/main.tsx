@@ -81,7 +81,7 @@ function SoundPrompt({onChoose}:{onChoose:(enabled:boolean)=>void}){
     onCancel={event=>{event.preventDefault();onChoose(false)}}
     onClick={event=>{if(event.target===event.currentTarget)onChoose(false)}}>
     <span className="eyebrow">AMBIENT SOUND</span>
-    <h2 id="sound-prompt-title">Should the island make a sound?</h2>
+    <h2 id="sound-prompt-title">Turn sound on for the full experience</h2>
     <p id="sound-prompt-copy">Add gentle wind, water and wildlife while you explore. You can change this any time from the speaker button.</p>
     <div className="sound-prompt-actions">
       <button className="primary-button" onClick={()=>onChoose(true)}><Volume2 size={17} aria-hidden="true" focusable="false"/> Sound on</button>
