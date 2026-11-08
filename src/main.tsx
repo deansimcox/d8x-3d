@@ -237,6 +237,7 @@ function App(){
     {mode==='transitioning'&&<div className="transition-status" role="status"><span className="pulse-dot"/> {target==='overview'?'Back to the island':`Travelling to ${scenes[target].label}`} <button onClick={skip}><SkipForward size={16} aria-hidden="true" focusable="false"/> Skip</button></div>}
     {mode==='overview'&&<section className="overview-intro" aria-labelledby="overview-title"><div className="eyebrow">MY PORTFOLIO</div><h2 id="overview-title" ref={overviewTitle} tabIndex={-1}>Work &amp;<br/> <i>life.</i></h2><p>{fallback?'Pick a stop to explore my work and life away from the desk.':'Drag to turn the island. Scroll or pinch to zoom.'}</p>
       {!fallback&&<button className="detail-button flight-launch" ref={flightButton} onClick={startFlight}><Plane size={16} aria-hidden="true" focusable="false"/> Fly the biplane</button>}
+      <button className="text-button overview-back" onClick={returnToIntro}><ArrowLeft size={16} aria-hidden="true" focusable="false"/> Back to intro</button>
     </section>}
     {mode==='flight'&&(!delivered||freestyle)&&<section className="flight-hud" aria-labelledby="flight-title">
       <div><h2 id="flight-title">{freestyle?'Freestyle flight':'Island Air Mail'}</h2>
