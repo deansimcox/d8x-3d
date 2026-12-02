@@ -1,6 +1,6 @@
 # Asset inventory and licences
 
-The current scene uses 42 bundled GLB models, including six that load when their destinations are first visited. Another 17 remain in the static bundle from earlier iterations. All 59 bundled files and their sizes are listed in the [model manifest](../public/models/manifest.json).
+The current scene uses 42 bundled GLB models, including six that load when their destinations are first visited. All 42 shipped files and their sizes are listed in the [model manifest](../public/models/manifest.json). The GLBs are rebuilt from the pristine copies in `assets/originals/models` with Meshopt geometry compression, WebP textures and only the animation clips the scene plays; the bundled model payload is about 2.3 MB.
 
 ## Attribution on the live site
 
@@ -57,28 +57,6 @@ The current scene uses 42 bundled GLB models, including six that load when their
 | `ridgeTelescope.glb` | CreativeTrio | [Telescope](https://poly.pizza/m/RjyTCQvA8b) | CC0-1.0 |
 | `skyFerry.glb` | Quaternius | [Sail Boat](https://poly.pizza/m/BgSZXwmm7k) | CC0-1.0 |
 
-## Bundled from earlier iterations
-
-| File | Creator | Source | Licence |
-| --- | --- | --- | --- |
-| `desk.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `chairDesk.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `computerScreen.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `books.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `bookcaseOpen.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `pottedPlant.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `lampRoundTable.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `laptop.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `plantSmall2.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `rugRectangle.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `kitchenCoffeeMachine.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `speakerSmall.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `sideTableDrawers.glb` | Kenney | [Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0-1.0 |
-| `building-a.glb` | Kenney | [City Kit (Commercial)](https://kenney.nl/assets/city-kit-commercial) | CC0-1.0 |
-| `building-c.glb` | Kenney | [City Kit (Commercial)](https://kenney.nl/assets/city-kit-commercial) | CC0-1.0 |
-| `detail-awning.glb` | Kenney | [City Kit (Commercial)](https://kenney.nl/assets/city-kit-commercial) | CC0-1.0 |
-| `footballStadium.glb` | Innerscene | [Football Stadium](https://www.innerscene.com/tools/library/3d-parts/football-stadium-f7b93967) | CC0-1.0 |
-
 ## Other site assets
 
 | Asset | Provenance |
@@ -93,7 +71,7 @@ The current scene uses 42 bundled GLB models, including six that load when their
 
 ## Ambient recordings
 
-The bundled MP3s were prepared from Freesound's high-quality previews and are credited on the public asset credits page.
+The bundled MP3s were prepared from Freesound's high-quality previews and are credited on the public asset credits page. The two long beds were mixed to mono at 48 kbps for the web; the short chicken clips are already small.
 
 | Bundled file | Source and licence | Edits |
 | --- | --- | --- |
@@ -104,8 +82,8 @@ The bundled MP3s were prepared from Freesound's high-quality previews and are cr
 
 ## Preparing models
 
-The [asset preparation script](../scripts/prepare-assets.py) converts selected source-pack models to self-contained GLBs and embeds and downsizes textures. The separate Poly Pizza models are bundled as downloaded. The retained Innerscene stadium was processed with [prepare-stadium.py](../scripts/prepare-stadium.py) to resize textures and remove glass transmission.
+The [asset preparation script](../scripts/prepare-assets.py) converts selected source-pack models to self-contained GLBs and embeds and downsizes textures. Copies of the resulting originals live in `assets/originals/models`, which is tracked so the compressed outputs can always be rebuilt; the American robin copy is ignored for licensing. Run `npm run models:optimize` after changing them: [optimize-models.mjs](../scripts/optimize-models.mjs) drops unused animation clips, converts textures to WebP, quantizes vertex attributes and applies `EXT_meshopt_compression`, then refreshes the manifest. drei's `useGLTF` already registers the Meshopt decoder, so no loader configuration is needed. The separate Poly Pizza models are bundled as downloaded. The Innerscene stadium model was removed; the pitch, stands, crowd and floodlights are procedural.
 
 ## Optional American robin
 
-[American Robin by Soltorch Games](https://soltorchgames.itch.io/animated-low-poly-bird-sample) uses the creator's bundled asset licence. It permits shipping the bird inside the finished site and restricts redistributing it as a reusable asset. Keep the ZIP and source files outside the public repository. To enable the robin, download the free sample, then copy `GLB/American_Robin_Mesh.glb` to `src/assets/americanRobin.glb` in the build workspace before running `npm run build`. The file is gitignored. Builds without it still render the Outdoors scene and all three procedural sky flocks. For a deployment from a clean checkout, supply the file to the build or upload a production build made with the file present.
+[American Robin by Soltorch Games](https://soltorchgames.itch.io/animated-low-poly-bird-sample) uses the creator's bundled asset licence. It permits shipping the bird inside the finished site and restricts redistributing it as a reusable asset. Keep the ZIP and source files outside the public repository. To enable the robin, download the free sample, then copy `GLB/American_Robin_Mesh.glb` to `src/assets/americanRobin.glb` in the build workspace, add a copy to `assets/originals/models` and run `npm run models:optimize` before `npm run build`. The file is gitignored at both paths. Builds without it still render the Outdoors scene and all three procedural sky flocks. For a deployment from a clean checkout, supply the file to the build or upload a production build made with the file present.

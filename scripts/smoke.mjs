@@ -37,8 +37,16 @@ const dock=page=>page.getByRole('navigation',{name:'Explore destinations'});
 const heading=(page,name)=>page.getByRole('heading',{name,exact:true});
 async function waitForWorld(page){
   await page.locator('canvas').waitFor({timeout:60000});
-  await page.getByText('The island is coming into view').waitFor({state:'hidden',timeout:60000});
+  await page.getByRole('status').filter({hasText:'The island is coming into view'}).waitFor({state:'hidden',timeout:60000});
   assert.equal(await page.locator('.guide-mode').count(),0,'3D should load successfully');
+}
+async function explore(page){
+  await page.getByRole('button',{name:'Explore my portfolio'}).click();
+  // The sound opt-in is shown once per profile; decline it to keep ambient
+  // audio off for the screenshots.
+  const quiet=page.getByRole('button',{name:'Keep it quiet'});
+  await quiet.waitFor({state:'visible',timeout:2000}).then(()=>quiet.click()).catch(()=>{});
+  await page.locator('#overview-title').waitFor({timeout:15000});
 }
 try{
   if(polishOnly){
@@ -82,8 +90,7 @@ try{
   await desktop.emulateMedia({reducedMotion:'no-preference'});
   await desktop.keyboard.press('Tab');
   assert.equal(await desktop.locator(':focus-visible').count(),1,'keyboard focus is visible');
-  await desktop.getByRole('button',{name:'Explore my portfolio'}).click();
-  await desktop.locator('#overview-title').waitFor({timeout:15000});
+  await explore(desktop);
   samples.render=await desktop.locator('canvas').getAttribute('data-render-stats');
   samples.softwareRenderer=await desktop.locator('canvas').evaluate(canvas=>{
     const gl=canvas.getContext('webgl2'),debug=gl?.getExtension('WEBGL_debug_renderer_info');
@@ -140,7 +147,7 @@ try{
   const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});log(mobile);
   await mobile.goto(base,{waitUntil:'domcontentloaded'});await waitForWorld(mobile);
   if(!rotationOnly)await shot(mobile,'mobile-welcome');
-  await mobile.getByRole('button',{name:'Explore my portfolio'}).click();await mobile.locator('#overview-title').waitFor();
+  await explore(mobile);
   if(!rotationOnly)await shot(mobile,'mobile-overview');
   for(const [button,title] of rotationOnly?scenes.slice(-1):scenes){
     await dock(mobile).getByRole('button',{name:button,exact:true}).tap();

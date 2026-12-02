@@ -26,3 +26,4 @@ Create a polished, performant, accessible interactive 3D portfolio. Vite + React
 - The dock follows the trail: Overview, Projects, Work, Football, Family, Outdoors. The island loop crosses the river on the footbridge. Use the shared trail clearance when placing scenery or changing paths.
 - Project and career content is real. Keep important content in the DOM and retain the automatic WebGL fallback.
 - Keep the public asset credits reachable from the intro and update the inventory and bundled notices when adding third-party assets.
+- Model originals live in `assets/originals/models` (tracked, but the American robin is ignored for licensing). Run `npm run models:optimize` after changing them; the script rebuilds the shipped GLBs (Meshopt + WebP, unused animation clips removed) and the manifest.
